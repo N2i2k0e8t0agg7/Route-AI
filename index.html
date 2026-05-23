@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EcoRoute AI</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:#0f172a;
+      color:white;
+      overflow-x:hidden;
+    }
+
+    header{
+      min-height:100vh;
+      background:linear-gradient(135deg,#0f172a,#1e293b);
+      padding:30px;
+    }
+
+    nav{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:60px;
+    }
+
+    nav h1{
+      color:#4ade80;
+      font-size:2rem;
+    }
+
+    #themeBtn{
+      background:#4ade80;
+      border:none;
+      padding:10px 16px;
+      border-radius:12px;
+      cursor:pointer;
+      font-size:18px;
+      font-weight:bold;
+    }
+
+    .hero{
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      text-align:center;
+      min-height:75vh;
+    }
+
+    .hero-content{
+      max-width:800px;
+    }
+
+    .hero h2{
+      font-size:4rem;
+      margin-bottom:20px;
+      line-height:1.2;
+    }
+
+    .hero p{
+      color:#cbd5e1;
+      font-size:1.2rem;
+      margin-bottom:30px;
+    }
+
+    .form-box{
+      display:flex;
+      justify-content:center;
+      flex-wrap:wrap;
+      gap:15px;
+    }
+
+    .form-box input{
+      padding:15px;
+      width:220px;
+      border:none;
+      border-radius:12px;
+      outline:none;
+      font-size:16px;
+    }
+
+    .form-box button{
+      padding:15px 24px;
+      border:none;
+      border-radius:12px;
+      background:#4ade80;
+      cursor:pointer;
+      font-weight:bold;
+      font-size:16px;
+    }
+
+    main{
+      padding:60px 20px;
+    }
+
+    section{
+      margin-bottom:80px;
+    }
+
+    section h2{
+      text-align:center;
+      margin-bottom:30px;
+      font-size:2rem;
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:20px;
+    }
+
+    .card{
+      background:#1e293b;
+      padding:25px;
+      border-radius:20px;
+      transition:0.3s ease;
+      box-shadow:0 10px 25px rgba(0,0,0,0.3);
+    }
+
+    .card:hover{
+      transform:translateY(-8px);
+    }
+
+    .card h3{
+      color:#4ade80;
+      margin-bottom:15px;
+      font-size:1.4rem;
+    }
+
+    .card p{
+      margin-bottom:10px;
+      color:#cbd5e1;
+    }
+
+    .ai-box{
+      background:#1e293b;
+      padding:30px;
+      border-radius:20px;
+      text-align:center;
+      font-size:1.2rem;
+      color:#4ade80;
+      max-width:900px;
+      margin:auto;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:20px;
+    }
+
+    .stat-card{
+      background:#1e293b;
+      padding:25px;
+      border-radius:20px;
+      text-align:center;
+    }
+
+    .stat-card h3{
+      font-size:2rem;
+      color:#4ade80;
+      margin-bottom:10px;
+    }
+
+    footer{
+      padding:30px;
+      text-align:center;
+      color:#94a3b8;
+    }
+
+    .light{
+      background:#f8fafc;
+      color:#0f172a;
+    }
+
+    .light header{
+      background:linear-gradient(135deg,#e2e8f0,#ffffff);
+    }
+
+    .light .card,
+    .light .stat-card,
+    .light .ai-box{
+      background:white;
+      color:#0f172a;
+    }
+
+    .light .card p{
+      color:#334155;
+    }
+
+    @media(max-width:768px){
+
+      .hero h2{
+        font-size:2.5rem;
+      }
+
+      .form-box{
+        flex-direction:column;
+        align-items:center;
+      }
+
+      .form-box input{
+        width:100%;
+        max-width:300px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+
+  <nav>
+    <h1>EcoRoute AI</h1>
+    <button id="themeBtn">🌙</button>
+  </nav>
+
+  <div class="hero">
+    <div class="hero-content">
+      <h2>Travel Smarter.<br>Travel Greener.</h2>
+
+      <p>
+        Compare transportation routes using AI-powered
+        sustainability analytics and reduce your carbon footprint.
+      </p>
+
+      <div class="form-box">
+        <input type="text" id="from" placeholder="From">
+        <input type="text" id="to" placeholder="To">
+        <button onclick="generateRoutes()">Find Eco Routes</button>
+      </div>
+    </div>
+  </div>
+
+</header>
+
+<main>
+
+  <section>
+    <h2>Suggested Routes</h2>
+
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section>
+    <h2>Carbon Emission Analysis</h2>
+
+    <canvas id="chart"></canvas>
+  </section>
+
+  <section>
+    <h2>AI Recommendation</h2>
+
+    <div class="ai-box" id="recommendation">
+      AI recommendation will appear here.
+    </div>
+  </section>
+
+  <section>
+    <h2>Environmental Impact</h2>
+
+    <div class="stats">
+      <div class="stat-card">
+        <h3>72%</h3>
+        <p>Less Carbon Emission</p>
+      </div>
+
+      <div class="stat-card">
+        <h3>45kg</h3>
+        <p>CO₂ Saved Monthly</p>
+      </div>
+
+      <div class="stat-card">
+        <h3>120+</h3>
+        <p>Green Trips Planned</p>
+      </div>
+
+      <div class="stat-card">
+        <h3>89%</h3>
+        <p>User Satisfaction</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>EcoRoute AI © 2026 • Built for Hackathons</p>
+</footer>
+
+<script>
+
+const routes = [
+  {
+    mode:"🚶 Walking",
+    time:"42 mins",
+    cost:"₹0",
+    carbon:0,
+    score:98
+  },
+
+  {
+    mode:"🚴 Bicycle",
+    time:"20 mins",
+    cost:"₹10",
+    carbon:1,
+    score:92
+  },
+
+  {
+    mode:"🚌 Bus",
+    time:"18 mins",
+    cost:"₹25",
+    carbon:10,
+    score:75
+  },
+
+  {
+    mode:"🚕 Cab",
+    time:"11 mins",
+    cost:"₹220",
+    carbon:35,
+    score:40
+  }
+];
+
+const cards = document.getElementById("cards");
+const recommendation = document.getElementById("recommendation");
+
+function generateRoutes(){
+
+  cards.innerHTML = "";
+
+  routes.forEach(route => {
+
+    const div = document.createElement("div");
+
+    div.classList.add("card");
+
+    div.innerHTML = `
+      <h3>${route.mode}</h3>
+      <p><strong>Travel Time:</strong> ${route.time}</p>
+      <p><strong>Cost:</strong> ${route.cost}</p>
+      <p><strong>CO₂ Emission:</strong> ${route.carbon} kg</p>
+      <p><strong>Sustainability Score:</strong> ${route.score}/100</p>
+    `;
+
+    cards.appendChild(div);
+
+  });
+
+  generateRecommendation();
+  createChart();
+}
+
+function generateRecommendation(){
+
+  const best = routes.reduce((a,b)=>
+    a.score > b.score ? a : b
+  );
+
+  recommendation.innerHTML = `
+    🌱 AI recommends <strong>${best.mode}</strong>
+    because it provides the best balance between
+    sustainability, cost efficiency, and environmental impact.
+  `;
+}
+
+let chart;
+
+function createChart(){
+
+  const ctx = document.getElementById("chart");
+
+  if(chart){
+    chart.destroy();
+  }
+
+  chart = new Chart(ctx,{
+    type:"bar",
+
+    data:{
+      labels: routes.map(r => r.mode),
+
+      datasets:[{
+        label:"CO₂ Emission",
+
+        data: routes.map(r => r.carbon),
+
+        borderWidth:1
+      }]
+    },
+
+    options:{
+      responsive:true,
+
+      plugins:{
+        legend:{
+          labels:{
+            color:"white"
+          }
+        }
+      },
+
+      scales:{
+        y:{
+          beginAtZero:true,
+
+          ticks:{
+            color:"white"
+          }
+        },
+
+        x:{
+          ticks:{
+            color:"white"
+          }
+        }
+      }
+    }
+  });
+}
+
+document.getElementById("themeBtn").addEventListener("click",()=>{
+
+  document.body.classList.toggle("light");
+
+  const btn = document.getElementById("themeBtn");
+
+  if(document.body.classList.contains("light")){
+    btn.innerHTML = "☀️";
+  }else{
+    btn.innerHTML = "🌙";
+  }
+
+});
+
+window.onload = generateRoutes;
+
+</script>
+
+</body>
+</html>
